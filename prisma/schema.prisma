@@ -1,0 +1,145 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Resume {
+  id          String   @id @default(cuid())
+  fileName    String
+  fileContent String   // PDF text or raw content
+  skills      String   // JSON array of skills
+  experience  String   // JSON array of experiences
+  education   String   // JSON array of education
+  summary     String?
+  linkedinUrl String?
+  uploadedAt  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model JobPreference {
+  id          String   @id @default(cuid())
+  industries  String   // JSON array
+  roles       String   // JSON array
+  locations   String   // JSON array
+  jobTypes    String   // JSON array (full-time, internship, etc.)
+  salaryMin   Int?
+  salaryMax   Int?
+  remote      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Job {
+  id           String        @id @default(cuid())
+  title        String
+  company      String
+  industry     String?
+  location     String?
+  description  String?
+  requirements String?       // JSON array
+  salaryRange  String?
+  jobType      String?       // full-time, internship, etc.
+  url          String?
+  source       String?       // manual, indeed, handshake, etc.
+  postedDate   DateTime?
+  deadlineDate DateTime?
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  applications Application[]
+}
+
+model Application {
+  id              String    @id @default(cuid())
+  jobId           String
+  job             Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status          String    // applied, interviewing, offered, rejected, etc.
+  appliedDate     DateTime  @default(now())
+  interviewDate   DateTime?
+  responseDate    DateTime?
+  offerDeadline   DateTime?
+  notes           String?
+  resumeVersion   String?
+  coverLetter     String?
+  referralContact String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model NetworkContact {
+  id                  String               @id @default(cuid())
+  name                String
+  title               String?
+  company             String?
+  industry            String?
+  email               String?
+  phone               String?
+  linkedinUrl         String?
+  notes               String?
+  relationship        String?              // alumni, referral, cold, etc.
+  connectionStrength  String?              // strong, medium, weak
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  networkingActivities NetworkingActivity[]
+}
+
+model NetworkingActivity {
+  id        String         @id @default(cuid())
+  contactId String
+  contact   NetworkContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  type      String         // email, call, coffee chat, linkedin message, etc.
+  date      DateTime       @default(now())
+  notes     String?
+  followUp  DateTime?
+  outcome   String?        // positive, neutral, negative, no response
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model CalendarEvent {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime?
+  location    String?
+  eventType   String    // interview, deadline, networking, prep, etc.
+  relatedTo   String?   // jobId, contactId, etc.
+  url         String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model FirmClassification {
+  id          String   @id @default(cuid())
+  company     String
+  industry    String?
+  category    String   // reach, target, safety
+  reasoning   String?  // AI-generated or user-provided reason
+  confidence  Float?   // AI confidence score
+  userSet     Boolean  @default(false) // true if user manually set
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model TechnicalPrepItem {
+  id          String    @id @default(cuid())
+  category    String    // leetcode, system design, behavioral, etc.
+  title       String
+  description String?
+  url         String?
+  priority    String    // high, medium, low
+  status      String    // not started, in progress, completed
+  dueDate     DateTime?
+  completedAt DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
